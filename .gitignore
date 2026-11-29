@@ -1,0 +1,14 @@
+/node_modules
+/.next
+/out
+/next-env.d.ts
+/coverage
+/playwright-report
+/test-results
+/.vercel
+/.env*
+!.env.example
+*.tsbuildinfo
+*.log
+/public/animations/player.wasm
+~$*
