@@ -141,7 +141,7 @@ main:focus {
   scroll-margin-top: 0;
 }
 .container-shell {
-  width: min(1120px, calc(100% - 96px));
+  width: min(1040px, calc(100% - 112px));
   margin-inline: auto;
   min-width: 0;
 }
