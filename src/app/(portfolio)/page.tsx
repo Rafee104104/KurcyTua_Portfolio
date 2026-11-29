@@ -18,6 +18,7 @@ import {
   Hero,
   Highlights,
 } from "@/features/portfolio/home-sections";
+import { ReferencesSection } from "@/features/portfolio/references-section";
 import {
   PosterCard,
   ResearchShowcase,
@@ -118,6 +119,7 @@ export default function HomePage() {
           />
           <LeadershipEntry />
         </section>
+        <ReferencesSection className="home-section" />
         <CareerCallout />
         <section className="home-section" id="contact">
           <SectionHeading

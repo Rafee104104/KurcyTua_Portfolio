@@ -61,7 +61,7 @@ test("research filter, links, browser history, and poster disclosure work", asyn
   await expect(page.getByText("Download poster")).toHaveCount(0);
 });
 
-test("mobile menu, keyboard skip link, theme, and motion preferences work", async ({
+test("mobile menu, skip link, theme, and device motion preference work", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
@@ -85,13 +85,9 @@ test("mobile menu, keyboard skip link, theme, and motion preferences work", asyn
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Toggle color theme" }).click();
   await expect(page.locator("html")).toHaveClass(/light/);
-  await page.getByRole("button", { name: "Motion settings" }).click();
-  await page.getByLabel("Motion off").check();
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await expect(
+    page.getByRole("button", { name: "Motion settings" }),
+  ).toHaveCount(0);
 });
 
 test("contact validates fields and prepares an email draft without reporting a send", async ({
@@ -119,6 +115,66 @@ test("contact validates fields and prepares an email draft without reporting a s
   await expect(
     page.getByRole("button", { name: "Prepare email draft" }),
   ).toBeVisible();
+});
+
+test("education cards alternate around the timeline and slide in on each scroll pass", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.waitForFunction(
+    () =>
+      document.querySelector<HTMLElement>(".scroll-progress")?.style.transform,
+  );
+
+  const timeline = page.locator(".education-timeline");
+  const masters = timeline.locator(".education-entry").first();
+  const degrees = await timeline.evaluate((element) => {
+    const { left, right } = element.getBoundingClientRect();
+    const [masters, bachelors] = element.querySelectorAll(".education-entry");
+    return {
+      center: (left + right) / 2,
+      masters: masters.getBoundingClientRect().toJSON(),
+      bachelors: bachelors.getBoundingClientRect().toJSON(),
+    };
+  });
+  expect(degrees.masters.right).toBeLessThan(degrees.center);
+  expect(degrees.bachelors.left).toBeGreaterThan(degrees.center);
+  expect(degrees.bachelors.top - degrees.masters.bottom).toBeLessThan(20);
+
+  const stop = degrees.masters.top - 100;
+  for (const exit of [0, degrees.bachelors.bottom + 100, 0]) {
+    await page.evaluate(
+      (top) => window.scrollTo({ top, behavior: "instant" }),
+      exit,
+    );
+    await page.waitForFunction(
+      (top) => Math.abs(window.scrollY - top) < 2,
+      exit,
+    );
+    await page.evaluate(
+      (top) => window.scrollTo({ top, behavior: "instant" }),
+      stop,
+    );
+    await page.waitForFunction(() => {
+      const card = document.querySelector(".education-entry");
+      return card && new DOMMatrix(getComputedStyle(card).transform).m41 < 0;
+    });
+    await expect(masters).toHaveCSS("transform", "none");
+  }
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/education");
+  const mobile = await page
+    .locator(".education-timeline")
+    .evaluate((element) =>
+      Array.from(element.querySelectorAll(".education-entry"), (card) =>
+        card.getBoundingClientRect().toJSON(),
+      ),
+    );
+  expect(mobile[0].left).toBe(mobile[1].left);
+  expect(mobile[1].right).toBeLessThan(375);
 });
 
 for (const width of [320, 375, 768, 1024, 1440]) {

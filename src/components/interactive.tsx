@@ -145,7 +145,7 @@ export function PointerGlow({
 export function Count({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const mode = useAnimationMode();
-  const inView = useInView(ref, { once: true, amount: animation.threshold });
+  const inView = useInView(ref, { amount: animation.threshold });
   useEffect(() => {
     if (!inView || mode !== "full" || !ref.current) return;
     const node = ref.current;

@@ -3,17 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Activity, Menu, Moon, Sun } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { Menu, Moon, Sun } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { navigation } from "@/data/navigation";
 import { profile } from "@/data/profile";
-import type { AnimationPreset } from "@/config/animation";
-import {
-  setMotionPreference,
-  useAnimationMode,
-  useMotionPreference,
-} from "./animation-provider";
+import { useAnimationMode } from "./animation-provider";
 import { Button } from "./ui/button";
 import { LinkFeedback } from "./link-feedback";
 import {
@@ -25,6 +20,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "./ui/sheet";
+/*
+import { Activity } from "lucide-react";
+import { useId } from "react";
+import type { AnimationPreset } from "@/config/animation";
+import { setMotionPreference, useMotionPreference } from "./animation-provider";
 import {
   Dialog,
   DialogContent,
@@ -33,17 +33,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./ui/dialog";
-
-export function Brand() {
-  return (
-    <Link href="/" className="brand">
-      <span className="monogram" aria-hidden="true">
-        {profile.initials}
-      </span>
-      <span>{profile.name}</span>
-    </Link>
-  );
-}
 
 function MotionSettings() {
   const selected = useMotionPreference();
@@ -93,6 +82,18 @@ function MotionSettings() {
     </Dialog>
   );
 }
+*/
+
+export function Brand() {
+  return (
+    <Link href="/" className="brand">
+      <span className="monogram" aria-hidden="true">
+        {profile.initials}
+      </span>
+      <span>{profile.name}</span>
+    </Link>
+  );
+}
 
 export function SiteHeader({ cv }: { cv: ReactNode }) {
   const pathname = usePathname();
@@ -130,7 +131,7 @@ export function SiteHeader({ cv }: { cv: ReactNode }) {
             ))}
         </nav>
         <div className="header-actions">
-          <MotionSettings />
+          {/* <MotionSettings /> */}
           <Button
             variant="ghost"
             size="icon"

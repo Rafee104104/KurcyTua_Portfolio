@@ -69,7 +69,6 @@ export function useAnimationMode() {
   return useContext(MotionPreference);
 }
 
-let aosInitialized = false;
 const smallScreen = "(max-width: 760px)";
 
 function scheduleMotion(initialize: () => void) {
@@ -126,41 +125,59 @@ function MotionRuntime({ mode }: { mode: ActiveMotion }) {
     let cleanup: (() => void) | undefined;
 
     const cancelStart = scheduleMotion(() => {
-      void import("aos")
-        .then(({ default: aos }) => {
-          if (cancelled) return;
-          if (!aosInitialized) {
-            aos.init({
-              duration: 450,
-              offset: 30,
-              once: true,
-              disableMutationObserver: true,
-            });
-            aosInitialized = true;
-          }
-          aos.refreshHard();
-        })
-        .catch(() => {});
-
       void Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
         .then(([{ gsap }, { ScrollTrigger }]) => {
           if (cancelled) return;
           gsap.registerPlugin(ScrollTrigger);
           const context = gsap.context(() => {
-            const hero = document.querySelector(".hero");
-            if (
-              hero &&
-              window.scrollY < 80 &&
-              !matchMedia(smallScreen).matches
-            ) {
-              gsap.from(hero.querySelectorAll("[data-hero-copy]"), {
-                y: animation.distance,
-                opacity: 0.55,
-                duration: animation.hero,
-                ease: "power3.out",
-                stagger: animation.stagger,
-                clearProps: "transform,opacity",
+            document
+              .querySelectorAll<HTMLElement>("[data-scroll-reveal]")
+              .forEach((item) => {
+                const from =
+                  item.dataset.scrollReveal === "right"
+                    ? { x: -animation.distance }
+                    : { y: animation.distance };
+                gsap.fromTo(
+                  item,
+                  { ...from, opacity: 0 },
+                  {
+                    x: 0,
+                    y: 0,
+                    opacity: 1,
+                    duration: animation.entrance,
+                    ease: "power1.out",
+                    clearProps: "transform,opacity",
+                    immediateRender: false,
+                    scrollTrigger: {
+                      trigger: item,
+                      start: "top bottom-=30",
+                      end: "bottom top",
+                      toggleActions: "restart none restart none",
+                    },
+                  },
+                );
               });
+            const hero = document.querySelector(".hero");
+            if (hero && !matchMedia(smallScreen).matches) {
+              gsap.fromTo(
+                hero.querySelectorAll("[data-hero-copy]"),
+                { y: animation.distance, opacity: 0.55 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: animation.hero,
+                  ease: "power3.out",
+                  stagger: animation.stagger,
+                  clearProps: "transform,opacity",
+                  immediateRender: false,
+                  scrollTrigger: {
+                    trigger: hero,
+                    start: "top bottom",
+                    end: "bottom top",
+                    toggleActions: "restart none restart none",
+                  },
+                },
+              );
               const heroArt = hero.querySelector("[data-hero-art]");
               if (
                 heroArt &&
@@ -251,7 +268,7 @@ export function RouteEntrance({ children }: { children: ReactNode }) {
     <motion.div
       initial={false}
       whileInView={mode === "full" ? { opacity: [0.78, 1] } : undefined}
-      viewport={{ once: true, amount: 0.05 }}
+      viewport={{ amount: "some" }}
     >
       {children}
     </motion.div>

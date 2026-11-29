@@ -39,7 +39,7 @@ import {
 export function Biography() {
   return (
     <div className="bio-grid">
-      <div className="bio-copy" data-aos="fade-up">
+      <div className="bio-copy" data-scroll-reveal="up">
         <p>{profile.biography}</p>
         {availability && (
           <p>
@@ -85,7 +85,7 @@ export function EducationTimeline({ level = "h3" }: { level?: "h2" | "h3" }) {
   return (
     <div className="education-timeline">
       <span className="timeline-progress" aria-hidden="true" />
-      <ol className="kt-timeline">
+      <ol role="list">
         {education.map((entry) => {
           const project = entry.researchSlug
             ? findResearch(entry.researchSlug)
@@ -98,7 +98,7 @@ export function EducationTimeline({ level = "h3" }: { level?: "h2" | "h3" }) {
               >
                 <GraduationCap size={16} />
               </span>
-              <div className="education-entry panel">
+              <div className="education-entry panel" data-scroll-reveal="right">
                 <div className="research-meta">
                   <span>{entry.dates}</span>
                   <span className="kt-badge kt-badge-outline">
@@ -181,7 +181,7 @@ export function InterestGrid() {
           <article
             className="interest-card panel"
             key={interest.id}
-            data-aos="fade-up"
+            data-scroll-reveal="up"
           >
             {interest.animation ? (
               <LottieIllustration src={interest.animation}>
@@ -207,7 +207,7 @@ export function CertificationsGrid({ level = "h3" }: { level?: "h2" | "h3" }) {
         <article
           key={credential.id}
           className="certification-card panel"
-          data-aos="fade-up"
+          data-scroll-reveal="up"
         >
           <IconTile icon={Award} />
           <p className="credential-type">{credential.kind}</p>
