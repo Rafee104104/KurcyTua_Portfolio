@@ -177,16 +177,52 @@ test("education cards alternate around the timeline and slide in on each scroll 
   expect(mobile[1].right).toBeLessThan(375);
 });
 
-for (const width of [320, 375, 768, 1024, 1440]) {
-  test(`the homepage and research index fit at ${width}px`, async ({
+const responsiveViewports = [
+  { width: 320, height: 568, minimumContentWidth: 280 },
+  { width: 375, height: 812, minimumContentWidth: 330 },
+  { width: 430, height: 932, minimumContentWidth: 380 },
+  { width: 600, height: 960, minimumContentWidth: 530 },
+  { width: 768, height: 1024, minimumContentWidth: 680 },
+  { width: 834, height: 1194, minimumContentWidth: 740 },
+  { width: 931, height: 430, minimumContentWidth: 820 },
+  { width: 1024, height: 768, minimumContentWidth: 910 },
+  { width: 1440, height: 900, minimumContentWidth: 1040 },
+  { width: 1920, height: 1080, minimumContentWidth: 1200 },
+  { width: 2560, height: 1440, minimumContentWidth: 1500 },
+  { width: 3440, height: 1440, minimumContentWidth: 1850 },
+  { width: 3840, height: 2160, minimumContentWidth: 2000 },
+];
+
+for (const { width, height, minimumContentWidth } of responsiveViewports) {
+  test(`portfolio margins align and content fits at ${width}×${height}`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width, height: 850 });
-    for (const path of ["/", "/research"]) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    for (const path of ["/", "/education", "/research", "/contact"]) {
       await page.goto(path);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(width);
+      const layout = await page.evaluate(() => {
+        const { clientWidth, scrollWidth } = document.documentElement;
+        const containers = Array.from(
+          document.querySelectorAll(".container-shell"),
+          (element) => {
+            const { left, right, width } = element.getBoundingClientRect();
+            return { left, right: clientWidth - right, width };
+          },
+        );
+        return { clientWidth, scrollWidth, containers };
+      });
+
+      expect(layout.scrollWidth, path).toBeLessThanOrEqual(layout.clientWidth);
+      const [header, ...sections] = layout.containers;
+      expect(header.width, path).toBeGreaterThanOrEqual(minimumContentWidth);
+      expect(header.left, path).toBeGreaterThanOrEqual(15);
+      expect(header.right, path).toBeCloseTo(header.left, 1);
+      for (const section of sections) {
+        expect(section.left, path).toBeCloseTo(header.left, 1);
+        expect(section.right, path).toBeCloseTo(header.right, 1);
+      }
     }
   });
 }

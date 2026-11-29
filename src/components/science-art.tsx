@@ -9,7 +9,7 @@ const stars = Array.from({ length: 30 }, (_, index) => ({
   radius: index % 7 === 0 ? 2 : index % 3 === 0 ? 1.35 : 0.8,
 }));
 const heroImageSizes =
-  "(max-width: 760px) calc(100vw - 32px), (max-width: 1255px) 44vw, 555px";
+  "(max-width: 760px) 90vw, (max-width: 1152px) 43vw, (max-width: 1480px) 490px, min(1024px, 200px + 21vw)";
 
 export function HeroIllustration() {
   return (
